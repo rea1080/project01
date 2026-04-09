@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { db, auth, storage } from "./firebase";
-import { collection, query, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp, where } from "firebase/firestore";
+import { collection, query, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp, where, increment } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { onAuthStateChanged } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
@@ -226,6 +226,28 @@ export default function AdminActivities() {
             alert("เกิดข้อผิดพลาดในการโหลดรายชื่อผู้ลงทะเบียน");
         } finally {
             setLoadingParticipants(false);
+        }
+    };
+
+    const handleDeleteParticipant = async (participant) => {
+        if (!window.confirm(`ยืนยันการลบผู้เข้าร่วม ${participant.userEmail || participant.userId} ออกจากกิจกรรมนี้?`)) return;
+
+        try {
+            await deleteDoc(doc(db, "activity_registrations", participant.id));
+            
+            // Decrement registered count
+            const activityRef = doc(db, "activities", participant.activityId);
+            await updateDoc(activityRef, {
+                registeredCount: increment(-1)
+            });
+
+            // Remove from current view
+            setCurrentActivityParticipants(prev => prev.filter(p => p.id !== participant.id));
+            // To update dashboard content we also fetchActivities
+            fetchActivities();
+        } catch (error) {
+            console.error("Error deleting participant:", error);
+            alert("เกิดข้อผิดพลาดในการลบผู้เข้าร่วม");
         }
     };
 
@@ -540,6 +562,7 @@ export default function AdminActivities() {
                                         <tr>
                                             <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #e5e7eb', color: '#4b5563', fontSize: '14px' }}>ลำดับ</th>
                                             <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #e5e7eb', color: '#4b5563', fontSize: '14px' }}>อีเมล</th>
+                                            <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #e5e7eb', color: '#4b5563', fontSize: '14px' }}>จัดการ</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -547,6 +570,9 @@ export default function AdminActivities() {
                                             <tr key={p.id} style={{ borderBottom: '1px solid #e5e7eb' }}>
                                                 <td style={{ padding: '10px', fontSize: '14px', color: '#1f2937' }}>{idx + 1}</td>
                                                 <td style={{ padding: '10px', fontSize: '14px', color: '#1f2937' }}>{p.userEmail || p.userId}</td>
+                                                <td style={{ padding: '10px', fontSize: '14px', color: '#1f2937' }}>
+                                                    <button onClick={() => handleDeleteParticipant(p)} style={{ background: '#fef2f2', color: '#ef4444', border: '1px solid #fca5a5', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}>ลบ</button>
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>

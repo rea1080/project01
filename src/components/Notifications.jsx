@@ -28,7 +28,10 @@ export default function Notifications({ userId }) {
 
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
-            const tomorrowStr = tomorrow.toISOString().split("T")[0];
+            const yyyy = tomorrow.getFullYear();
+            const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+            const dd = String(tomorrow.getDate()).padStart(2, '0');
+            const tomorrowStr = `${yyyy}-${mm}-${dd}`;
 
             snapBookings.forEach((docSnap) => {
                 const b = docSnap.data();
@@ -58,7 +61,13 @@ export default function Notifications({ userId }) {
                 }
             });
 
-            // 2. Fetch recent activities
+            // 2. Fetch User Registrations for activities
+            const qRegs = query(collection(db, "activity_registrations"), where("userId", "==", userId));
+            const snapRegs = await getDocs(qRegs);
+            const userActivityIds = [];
+            snapRegs.forEach(docSnap => userActivityIds.push(docSnap.data().activityId));
+
+            // 3. Fetch recent activities
             const qActs = query(collection(db, "activities"));
             const snapActs = await getDocs(qActs);
             snapActs.forEach((docSnap) => {
@@ -66,6 +75,18 @@ export default function Notifications({ userId }) {
                 const actDate = act.createdAt?.toDate() || new Date();
                 const now = new Date();
                 const diffDays = Math.floor((now - actDate) / (1000 * 60 * 60 * 24));
+
+                // Notify if user is registered and activity is tomorrow
+                if (userActivityIds.includes(docSnap.id) && act.date === tomorrowStr) {
+                    notifs.push({
+                        id: `act-tmrw-${docSnap.id}`,
+                        title: "พรุ่งนี้แล้ว! แจ้งเตือนวันจัดกิจกรรม",
+                        message: `กิจกรรม "${act.title}" สถานที่: ${act.location || "ไม่ระบุ"}`,
+                        type: "info",
+                        date: new Date(),
+                        link: "/activities"
+                    });
+                }
 
                 // Show new activities created within the last 7 days
                 if (diffDays <= 7) {

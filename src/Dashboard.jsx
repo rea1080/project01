@@ -288,35 +288,14 @@ export default function Dashboard() {
                   <div style={styles.quickBtnIcon}>📄</div>
                   ประวัติ/รับรอง
                 </button>
-                <button style={styles.quickBtn}>
-                  <div style={styles.quickBtnIcon}>🛡️</div>
-                  สิทธิบัตรทอง
+                <button onClick={() => navigate("/knowledge")} style={styles.quickBtn}>
+                  <div style={styles.quickBtnIcon}>💡</div>
+                  สาระน่ารู้
                 </button>
               </div>
             </div>
 
-            {/* Service Categories */}
-            <h2 style={{ ...styles.sectionTitle, marginTop: '30px', marginBottom: '15px' }}>🗂️ หมวดหมู่บริการ (Service Categories)</h2>
-            <div style={styles.servicesGrid}>
-              <div style={styles.serviceBox}>
-                <div style={{ ...styles.serviceIconContainer, background: '#f0fdf4', color: '#10b981' }}>🩺</div>
-                <h4 style={styles.serviceTitle}>ตรวจโรคทั่วไป (GP)</h4>
-                <div style={styles.serviceSub}>General Checkup</div>
-                <p style={styles.serviceDesc}>บริการตรวจรักษาโรคทั่วไปโดยแพทย์และเจ้าหน้าที่สาธารณสุข</p>
-              </div>
-              <div style={styles.serviceBox}>
-                <div style={{ ...styles.serviceIconContainer, background: '#fdf2f8', color: '#ec4899' }}>👶</div>
-                <h4 style={styles.serviceTitle}>แม่และเด็ก (MCH)</h4>
-                <div style={styles.serviceSub}>Maternal & Child Care</div>
-                <p style={styles.serviceDesc}>คลินิกฝากครรภ์ ตรวจพัฒนาการเด็ก และให้คำปรึกษาหลังคลอด</p>
-              </div>
-              <div style={styles.serviceBox}>
-                <div style={{ ...styles.serviceIconContainer, background: '#fff7ed', color: '#f97316' }}>👴</div>
-                <h4 style={styles.serviceTitle}>ดูแลผู้สูงอายุ (Elderly)</h4>
-                <div style={styles.serviceSub}>Geriatric Care</div>
-                <p style={styles.serviceDesc}>บริการดูแลต่อเนื่อง เยี่ยมบ้าน และคัดกรองโรคเรื้อรังสำหรับผู้สูงอายุ</p>
-              </div>
-            </div>
+
           </div>
 
           {/* Right Column (Widgets) */}
@@ -367,32 +346,7 @@ export default function Dashboard() {
               </button>
             </div>
 
-            {/* Health Summary Widget */}
-            <div style={styles.widgetCard}>
-              <h3 style={styles.widgetTitle}>บันทึกสุขภาพ (Health Summary)</h3>
 
-              <div style={styles.healthItem}>
-                <div style={styles.healthIconRed}>❤️</div>
-                <div style={{ flex: 1 }}>
-                  <div style={styles.healthLabel}>ความดันล่าสุด</div>
-                  <div style={styles.healthValue}>118/75 mmHg</div>
-                </div>
-                <span style={styles.statusBadgeGreen}>ปกติ</span>
-              </div>
-
-              <div style={styles.healthItem}>
-                <div style={styles.healthIconBlue}>⚖️</div>
-                <div style={{ flex: 1 }}>
-                  <div style={styles.healthLabel}>น้ำหนัก (BMI: 22.4)</div>
-                  <div style={styles.healthValue}>65.2 กก.</div>
-                </div>
-                <span style={styles.statusBadgeGreen}>ปกติ</span>
-              </div>
-
-              <div style={{ textAlign: 'center', marginTop: '15px' }}>
-                <button style={styles.linkTextBtn}>ดูประวัติย้อนหลังทั้งหมด</button>
-              </div>
-            </div>
 
             {/* Contact Support Widget */}
             <div style={styles.contactCard}>

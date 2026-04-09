@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { db, auth } from "./firebase";
-import { collection, query, getDocs, updateDoc, doc, getDoc, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, getDocs, updateDoc, doc, getDoc, addDoc, serverTimestamp, where } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
@@ -17,6 +17,8 @@ export default function AdminDashboard() {
     const [selectedBookingId, setSelectedBookingId] = useState("");
     const [rejectReason, setRejectReason] = useState("");
 
+    const [adminNotifications, setAdminNotifications] = useState([]);
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -27,6 +29,7 @@ export default function AdminDashboard() {
                 if (docSnap.exists() && docSnap.data().role === "admin") {
                     setIsAdmin(true);
                     fetchBookings();
+                    fetchAdminNotifications();
                 } else {
                     alert("คุณไม่มีสิทธิ์เข้าถึงหน้านี้");
                     navigate("/dashboard");
@@ -58,6 +61,19 @@ export default function AdminDashboard() {
             console.error("Error fetching bookings:", error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchAdminNotifications = async () => {
+        try {
+            const nQ = query(collection(db, "notifications"), where("userId", "==", "admin"));
+            const nSnap = await getDocs(nQ);
+            const nList = [];
+            nSnap.forEach(d => nList.push({ id: d.id, ...d.data() }));
+            nList.sort((a,b) => (b.createdAt?.toDate() || 0) - (a.createdAt?.toDate() || 0));
+            setAdminNotifications(nList.slice(0, 5));
+        } catch (error) {
+            console.error("Error fetching admin notifications:", error);
         }
     };
 
@@ -181,6 +197,20 @@ export default function AdminDashboard() {
                         </button>
                     </div>
                 </div>
+
+                {adminNotifications.length > 0 && (
+                    <div style={{ background: '#fff', padding: '15px', borderRadius: '10px', marginBottom: '20px', borderLeft: '4px solid #3b82f6', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+                        <h4 style={{ margin: '0 0 10px 0', color: '#1f2937', fontSize: '14px' }}>🔔 การแจ้งเตือนล่าสุด</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {adminNotifications.map(n => (
+                                <div key={n.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', paddingBottom: '8px', borderBottom: '1px solid #f3f4f6' }}>
+                                    <span style={{ fontWeight: '600', color: '#374151' }}>{n.title}</span>
+                                    <span style={{ color: '#6b7280' }}>{n.message}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 <div style={styles.filterSection}>
                     <div style={styles.tabsContainer}>

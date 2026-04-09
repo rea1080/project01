@@ -303,12 +303,21 @@ export default function BookingPage() {
                                 <select
                                     value={department}
                                     onChange={(e) => setDepartment(e.target.value)}
-                                    style={styles.select}
+                                    style={{
+                                        ...styles.select,
+                                        backgroundColor: location.state?.presetDepartment === "นวดแผนไทย" ? "#e5e7eb" : "#f9fafb",
+                                        cursor: location.state?.presetDepartment === "นวดแผนไทย" ? "not-allowed" : "default"
+                                    }}
+                                    disabled={location.state?.presetDepartment === "นวดแผนไทย"}
                                 >
-                                    <option value="">-- เลือกแผนกที่ต้องการรับบริการ --</option>
-                                    {departmentsList.map((dept, index) => (
-                                        <option key={index} value={dept}>{dept}</option>
-                                    ))}
+                                    {location.state?.presetDepartment !== "นวดแผนไทย" && <option value="">-- เลือกแผนกที่ต้องการรับบริการ --</option>}
+                                    {location.state?.presetDepartment === "นวดแผนไทย" ? (
+                                        <option value="นวดแผนไทย">นวดแผนไทย</option>
+                                    ) : (
+                                        departmentsList.filter(dept => dept !== "นวดแผนไทย").map((dept, index) => (
+                                            <option key={index} value={dept}>{dept}</option>
+                                        ))
+                                    )}
                                 </select>
                             </div>
 

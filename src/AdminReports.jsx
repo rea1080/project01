@@ -66,7 +66,16 @@ export default function AdminReports() {
 
             // 1. Fetch Users Count
             const usersSnap = await getDocs(collection(db, "users"));
-            const totalUsers = usersSnap.size;
+            let totalUsers = 0;
+            usersSnap.forEach((docSnap) => {
+                const u = docSnap.data();
+                if (u.createdAt) {
+                    const d = u.createdAt.seconds ? new Date(u.createdAt.seconds * 1000) : new Date(u.createdAt);
+                    if (d.getFullYear() === selectedYear && d.getMonth() === selectedMonth) {
+                        totalUsers++;
+                    }
+                }
+            });
 
             // 2. Fetch Bookings Stats
             const bookingsSnap = await getDocs(collection(db, "bookings"));
@@ -126,8 +135,15 @@ export default function AdminReports() {
                 const f = docSnap.data();
                 
                 // Monthly Filter for feedbacks
-                if (f.createdAt) {
-                    const d = new Date(f.createdAt.seconds * 1000);
+                if (f.date) {
+                    // Try to use the event date if available
+                    const [y, m] = f.date.split('-');
+                    if (parseInt(y) !== selectedYear || parseInt(m) !== selectedMonth + 1) {
+                        return; // Skip
+                    }
+                } else if (f.createdAt) {
+                    // Fallback to submission date
+                    const d = new Date(f.createdAt.seconds ? f.createdAt.seconds * 1000 : f.createdAt);
                     if (d.getFullYear() !== selectedYear || d.getMonth() !== selectedMonth) {
                         return; // Skip if not current selected month
                     }
@@ -259,7 +275,7 @@ export default function AdminReports() {
                     <>
                         <div style={styles.grid}>
                             <div style={styles.statCard}>
-                                <h3 style={styles.statTitle}>ผู้รับบริการทั้งหมด</h3>
+                                <h3 style={styles.statTitle}>ผู้ใช้ใหม่ที่สมัครสมาชิก</h3>
                                 <p style={styles.statValue}>{stats.totalUsers} <span style={styles.statLabel}>คน</span></p>
                             </div>
                             <div style={styles.statCard}>

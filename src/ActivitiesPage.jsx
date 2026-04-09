@@ -8,6 +8,7 @@ export default function ActivitiesPage() {
     const [user, setUser] = useState(null);
     const [activities, setActivities] = useState([]);
     const [userRegistrations, setUserRegistrations] = useState([]);
+    const [userFeedbackStatus, setUserFeedbackStatus] = useState({});
     const [loading, setLoading] = useState(true);
     const [registering, setRegistering] = useState(false);
 
@@ -54,8 +55,14 @@ export default function ActivitiesPage() {
             const regQ = query(collection(db, "activity_registrations"), where("userId", "==", user.uid));
             const regSnap = await getDocs(regQ);
             const regs = [];
-            regSnap.forEach(docSnap => regs.push(docSnap.data().activityId));
+            const feedbacks = {};
+            regSnap.forEach(docSnap => {
+                const data = docSnap.data();
+                regs.push(data.activityId);
+                feedbacks[data.activityId] = data.hasFeedback || false;
+            });
             setUserRegistrations(regs);
+            setUserFeedbackStatus(feedbacks);
 
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -94,6 +101,17 @@ export default function ActivitiesPage() {
                     message: `คุณได้ลงทะเบียนเข้าร่วมกิจกรรม "${activity.title}" เรียบร้อยแล้ว`,
                     type: "activity",
                     isRead: false,
+                    createdAt: serverTimestamp()
+                });
+
+                // Notify Admin
+                await addDoc(collection(db, "notifications"), {
+                    userId: "admin",
+                    title: "การลงทะเบียนกิจกรรมใหม่",
+                    message: `ผู้ใช้งาน ${user.email} ได้ลงทะเบียนเข้าร่วม "${activity.title}"`,
+                    type: "admin_activity_reg",
+                    isRead: false,
+                    activityId: activity.id,
                     createdAt: serverTimestamp()
                 });
 
@@ -243,6 +261,7 @@ export default function ActivitiesPage() {
                     <div style={styles.grid}>
                         {filteredActivities.map(act => {
                             const isRegistered = userRegistrations.includes(act.id);
+                            const hasFeedback = userFeedbackStatus[act.id];
                             const maxP = act.maxParticipants || 100;
                             const isFull = (act.registeredCount || 0) >= maxP;
                             const badgeStyle = getBadgeStyle(act.category);
@@ -306,11 +325,23 @@ export default function ActivitiesPage() {
                                             </button>
                                         ) : isRegistered ? (
                                             isPast ? (
-                                                <button 
-                                                    onClick={() => navigate("/feedback", { state: { activity: act } })}
-                                                    style={{ ...styles.actionBtn, background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0" }}>
-                                                    🌟 ประเมินกิจกรรม
-                                                </button>
+                                                hasFeedback ? (
+                                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+                                                        <span style={{ fontSize: "13px", color: "#10b981", fontWeight: "bold" }}>✅ ประเมินแล้ว</span>
+                                                        <button 
+                                                            onClick={() => handleUnregister(act)}
+                                                            disabled={registering}
+                                                            style={{ ...styles.actionBtn, background: "transparent", color: "#ef4444", border: "1px solid #ef4444", padding: "8px" }}>
+                                                            ❌ ยกเลิกการเข้าร่วม
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <button 
+                                                        onClick={() => navigate("/feedback", { state: { activity: act } })}
+                                                        style={{ ...styles.actionBtn, background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0" }}>
+                                                        🌟 ประเมินกิจกรรม
+                                                    </button>
+                                                )
                                             ) : (
                                                 <button 
                                                     onClick={() => handleUnregister(act)}
@@ -319,6 +350,10 @@ export default function ActivitiesPage() {
                                                     ❌ ยกเลิกการเข้าร่วม
                                                 </button>
                                             )
+                                        ) : isPast ? (
+                                            <button disabled style={{ ...styles.actionBtn, background: "#f3f4f6", color: "#9ca3af", cursor: "not-allowed" }}>
+                                                ปิดรับลงทะเบียน (จัดกิจกรรมแล้ว)
+                                            </button>
                                         ) : isFull ? (
                                             <button disabled style={{ ...styles.actionBtn, background: "#f3f4f6", color: "#9ca3af", cursor: "not-allowed" }}>
                                                 เต็มแล้ว

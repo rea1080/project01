@@ -244,7 +244,15 @@ export default function HistoryPage() {
                                                     ) : booking.status === "cancelled" ? (
                                                         <span style={styles.disabledText}>ไม่อนุญาตดำเนินการได้</span>
                                                     ) : (
-                                                        <span style={styles.disabledText}>ประเมินแล้ว</span>
+                                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '5px' }}>
+                                                            <span style={{ fontSize: "12px", color: "#10b981", fontWeight: "bold" }}>✅ ประเมินแล้ว</span>
+                                                            <button
+                                                                onClick={() => handleOpenCancelModal(booking.id)}
+                                                                style={styles.actionBtnCancel}
+                                                            >
+                                                                ยกเลิกคิว
+                                                            </button>
+                                                        </div>
                                                     )}
                                                 </td>
                                             </tr>

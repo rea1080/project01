@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { db, auth } from "./firebase";
-import { collection, addDoc, updateDoc, doc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -86,10 +86,11 @@ export default function FeedbackPage() {
 
             // 2. Mark as hasFeedback
             if (isActivityEval) {
-                // To track that user evaluated this activity, we can update the registration doc
-                // But for simplicity, we don't strictly prevent re-evaluating activities right now. 
-                // Or we update something? We can just let them submit once. The UI relies on `isRegistered` which stays true.
-                // We'll leave it as is.
+                const regQ = query(collection(db, "activity_registrations"), where("userId", "==", user.uid), where("activityId", "==", activity.id));
+                const regSnap = await getDocs(regQ);
+                if (!regSnap.empty) {
+                    await updateDoc(doc(db, "activity_registrations", regSnap.docs[0].id), { hasFeedback: true });
+                }
             } else {
                 await updateDoc(doc(db, "bookings", booking.id), {
                     hasFeedback: true,

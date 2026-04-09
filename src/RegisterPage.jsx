@@ -121,6 +121,7 @@ export default function RegisterPage() {
                   type="date"
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
+                  max={new Date().toISOString().split("T")[0]}
                   required
                   style={styles.input}
                 />
